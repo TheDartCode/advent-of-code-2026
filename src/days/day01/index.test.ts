@@ -42,11 +42,11 @@ const input = tryReadInput(import.meta.dirname);
 
 // Remove .skip and fill in your accepted answers to guard against regressions.
 describe.skipIf(!input)('day 01 — real input', () => {
-  it.skip('part 1', () => {
-    expect(part1(input!)).toBe(undefined);
+  it('part 1', () => {
+    expect(part1(input!)).toBe(281965740);
   });
 
-  it.skip('part 2', () => {
-    expect(part2(input!)).toBe(undefined);
+  it('part 2', () => {
+    expect(part2(input!)).toBe(143638748);
   });
 });
