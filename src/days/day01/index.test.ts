@@ -30,11 +30,11 @@ const example = `\
 
 describe('day 01 — example', () => {
   it('part 1', () => {
-    expect(part1(example)).toBe(undefined); // TODO: expected example answer
+    expect(part1(example)).toBe(186276); // TODO: expected example answer
   });
 
-  it.skip('part 2', () => {
-    expect(part2(example)).toBe(undefined); // TODO: expected example answer
+  it('part 2', () => {
+    expect(part2(example)).toBe(193050); // TODO: expected example answer
   });
 });
 
