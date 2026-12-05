@@ -77,35 +77,33 @@ function stringifySequence(buttons: Button[], value: number): string {
     .join('')}`;
 }
 
+const applyButton = (value: number, button: Button): number => {
+  switch (button.type) {
+    case 'append':
+      return value * 10 + button.value;
+    case 'replace':
+      const strValue = value.toString();
+      const replacedValue = strValue.replace(
+        new RegExp(button.from.toString(), 'g'),
+        button.to.toString(),
+      );
+      return parseInt(replacedValue, 10);
+    case 'multiply':
+      return value * button.value;
+    case 'divide':
+      return Math.floor(value / button.value);
+    case 'oct':
+      return parseInt(value.toString(8), 10);
+    case 'bksp':
+      return Math.floor(value / 10);
+  }
+};
+
 export const evaluateSequence = (sequence: Button[]): number => {
   let value = 0;
 
   for (const button of sequence) {
-    switch (button.type) {
-      case 'append':
-        value = value * 10 + button.value;
-        break;
-      case 'replace':
-        const strValue = value.toString();
-        const replacedValue = strValue.replace(
-          new RegExp(button.from.toString(), 'g'),
-          button.to.toString(),
-        );
-        value = parseInt(replacedValue, 10);
-        break;
-      case 'multiply':
-        value *= button.value;
-        break;
-      case 'divide':
-        value = Math.floor(value / button.value);
-        break;
-      case 'oct':
-        value = parseInt(value.toString(8), 10);
-        break;
-      case 'bksp':
-        value = Math.floor(value / 10);
-        break;
-    }
+    value = applyButton(value, button);
   }
 
   return value;
@@ -113,47 +111,52 @@ export const evaluateSequence = (sequence: Button[]): number => {
 
 export const findAllSequences = (
   buttons: Button[],
-  options: { maxLength?: number; maxDigitsShown?: number },
+  options: { maxLength?: number; maxDigitsShown?: number; debug?: boolean } = {},
 ): Sequence[] => {
   const sequences: Sequence[] = [];
 
-  const frontier: Button[][] = [];
+  const frontier: Sequence[] = [];
   for (const button of buttons) {
-    frontier.push([button]);
+    frontier.push({
+      buttons: [button],
+      value: evaluateSequence([button]),
+      debugValue: stringifySequence([button], evaluateSequence([button])),
+    });
   }
 
   while (frontier.length > 0) {
     const current = frontier.pop()!;
 
-    const value = evaluateSequence(current);
     if (options.maxDigitsShown) {
-      if (value.toString().length > options.maxDigitsShown) {
+      if (current.value.toString().length > options.maxDigitsShown) {
         continue;
       }
 
-      if (value === 0) {
+      if (current.value === 0) {
         continue;
       }
 
-      if (sequences.some((s) => s.value === value)) {
+      if (sequences.some((s) => s.value === current.value)) {
         continue;
       }
     }
 
-    sequences.push({
-      buttons: current,
-      value,
-      debugValue: stringifySequence(current, value),
-    });
+    sequences.push(current);
 
     if (options.maxLength) {
-      if (current.length >= options.maxLength) {
+      if (current.buttons.length >= options.maxLength) {
         continue;
       }
     }
 
     buttons.forEach((button) => {
-      const nextState = [...current, button];
+      const nextState = {
+        buttons: [...current.buttons, button],
+        value: applyButton(current.value, button),
+        debugValue: options.debug
+          ? stringifySequence([...current.buttons, button], applyButton(current.value, button))
+          : '',
+      };
       frontier.push(nextState);
     });
   }

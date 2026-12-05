@@ -3,7 +3,7 @@ import uniqBy from 'lodash/uniqBy';
 import { tryReadInput } from '../../utils';
 import { evaluateSequence, findAllSequences, parse, part1, part2, type Button } from './index';
 
-const example = `[9][*9][/2][1->9][oct] [bksp]`;
+const example = `[9] [*9] [/2] [1->9] [oct] [bksp]`;
 
 describe('day 05 — example', () => {
   describe('evaluateSequence', () => {
@@ -21,7 +21,9 @@ describe('day 05 — example', () => {
   describe('findAllSequences', () => {
     it('should find all sequences of length 2', () => {
       const buttons = parse(example);
-      const sequences = findAllSequences(buttons, { maxLength: 2 }).map((s) => s.debugValue);
+      const sequences = findAllSequences(buttons, { maxLength: 2, debug: true }).map(
+        (s) => s.debugValue,
+      );
       expect(sequences).toEqual([
         '0: [bksp]',
         '0: [bksp][bksp]',
@@ -70,7 +72,9 @@ describe('day 05 — example', () => {
 
     it('should find all sequences with max digits shown 1', () => {
       const buttons = parse(example);
-      const sequences = findAllSequences(buttons, { maxDigitsShown: 1 }).map((s) => s.debugValue);
+      const sequences = findAllSequences(buttons, { maxDigitsShown: 1, debug: true }).map(
+        (s) => s.debugValue,
+      );
       expect(sequences).toEqual(['9: [9]', '4: [9][/2]', '2: [9][/2][/2]', '1: [9][/2][/2][/2]']);
     });
   });
