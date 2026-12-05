@@ -17,10 +17,14 @@
     "check": "tsc --noEmit && prettier --check . && vitest run"
   },
   "devDependencies": {
+    "@types/lodash": "^4.17.28",
     "@types/node": "^26.6.11",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "lodash": "^4.18.1"
   }
 }
