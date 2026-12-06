@@ -14,20 +14,19 @@ const example = `\
 
 describe('day 06 — example', () => {
   it('part 1', () => {
-    expect(part1(example)).toBe(6);
+    expect(part1(example)).toBe('6');
   });
 
-  it.skip('part 2', () => {
-    expect(part2(example)).toBe(undefined); // TODO: expected example answer
+  it('part 2', () => {
+    expect(part2(example, false)).toBe('12,22');
   });
 });
 
 const input = tryReadInput(import.meta.dirname);
 
-// Remove .skip and fill in your accepted answers to guard against regressions.
 describe.skipIf(!input)('day 06 — real input', () => {
-  it.skip('part 1', () => {
-    expect(part1(input!)).toBe(undefined);
+  it('part 1', () => {
+    expect(part1(input!)).toBe('1625');
   });
 
   it.skip('part 2', () => {
