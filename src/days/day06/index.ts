@@ -1,45 +1,66 @@
-import uniq from 'lodash/uniq';
 import { lines } from '../../utils';
 import { findCenterLight } from './center';
-import { assignCoordinates, constructGrid } from './grid';
-import type { Coordinates, Light, LightConfiguration } from './types';
+import { assignCoordinates, constructGrid, type Anchors } from './grid';
+import { findLightByName, type Light, type LightConfiguration } from './light';
 
 export { constructGrid } from './grid';
 export { debugCoordinates, debugGrid } from './debug';
 
+const PART2_CONFIG: Record<'real' | 'example', { anchors: Anchors; target: string }> = {
+  real: {
+    anchors: {
+      '1': { x: 47, y: 30 },
+      '2': { x: 29, y: 59 },
+      '3': { x: 56, y: 35 },
+    },
+    target: '2026',
+  },
+  example: {
+    anchors: {
+      '1': { x: 11, y: 20 },
+      '2': { x: 10, y: 22 },
+      '3': { x: 12, y: 20 },
+    },
+    target: '7',
+  },
+};
+
+const connect = (a: Light, b: Light) => {
+  if (!a.connectedLights.includes(b)) {
+    a.connectedLights.push(b);
+  }
+  // Add the reverse connection
+  if (!b.connectedLights.includes(a)) {
+    b.connectedLights.push(a);
+  }
+};
+
 export function parse(input: string): Light[] {
-  const data = lines(input).map((line) => {
+  const configurations = lines(input).map((line) => {
     const [light, connectedLights] = line.split('-');
     return [light, connectedLights.split(',')] as LightConfiguration;
   });
 
-  const lights: Light[] = [];
-
-  for (const [light] of data) {
-    const lightObj: Light = { name: light, connectedLights: [], neighbors: {} };
-    lights.push(lightObj);
-  }
-
-  for (const [light, connectedLights] of data) {
-    let lightObj = lights.find((l) => l.name === light);
-    if (!lightObj) {
-      lightObj = { name: light, connectedLights: [], neighbors: {} };
-      lights.push(lightObj);
+  const lightsByName = new Map<string, Light>();
+  const getOrCreateLight = (name: string): Light => {
+    let light = lightsByName.get(name);
+    if (!light) {
+      light = { name, connectedLights: [], neighbors: {} };
+      lightsByName.set(name, light);
     }
+    return light;
+  };
 
+  // Create the listed lights first, so that they keep the order of the input
+  configurations.forEach(([light]) => getOrCreateLight(light));
+
+  for (const [light, connectedLights] of configurations) {
     for (const connectedLight of connectedLights) {
-      let connectedLightObj = lights.find((l) => l.name === connectedLight);
-      if (!connectedLightObj) {
-        connectedLightObj = { name: connectedLight, connectedLights: [], neighbors: {} };
-        lights.push(connectedLightObj);
-      }
-
-      lightObj.connectedLights = uniq([...lightObj.connectedLights, connectedLightObj]);
-      connectedLightObj.connectedLights = uniq([...connectedLightObj.connectedLights, lightObj]); // Add the reverse connection
+      connect(getOrCreateLight(light), getOrCreateLight(connectedLight));
     }
   }
 
-  return lights;
+  return Array.from(lightsByName.values());
 }
 
 export function part1(input: string): string {
@@ -52,26 +73,13 @@ export function part1(input: string): string {
 
 export function part2(input: string, useRealInput: boolean = true): string {
   const lights = parse(input);
-
-  const baseCoordinates: Record<'1' | '2' | '3', Coordinates> = useRealInput
-    ? {
-        '1': { x: 47, y: 30 },
-        '2': { x: 29, y: 59 },
-        '3': { x: 56, y: 35 },
-      }
-    : {
-        '1': { x: 11, y: 20 },
-        '2': { x: 10, y: 22 },
-        '3': { x: 12, y: 20 },
-      };
+  const { anchors, target } = PART2_CONFIG[useRealInput ? 'real' : 'example'];
 
   const centerLight = findCenterLight(lights);
   constructGrid(lights, centerLight);
 
-  assignCoordinates(lights, baseCoordinates);
+  assignCoordinates(lights, anchors);
 
-  const lightToTest = useRealInput
-    ? lights.find((l) => l.name === '2026')
-    : lights.find((l) => l.name === '7');
-  return `${lightToTest!.coordinates!.x},${lightToTest!.coordinates!.y}`;
+  const { x, y } = findLightByName(lights, target).coordinates!;
+  return `${x},${y}`;
 }

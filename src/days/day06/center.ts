@@ -1,65 +1,37 @@
-import type { Light } from './types';
+import mean from 'lodash/mean';
+import minBy from 'lodash/minBy';
+import type { Light } from './light';
 
-const calculateDistancesFromLight = (light: Light) => {
-  const distances = new Map<string, number>();
+// Breadth-first search, so the first time we reach a light is via its shortest path
+const calculateDistancesFromLight = (light: Light): Map<Light, number> => {
+  const distances = new Map<Light, number>();
   const queue: { light: Light; distance: number }[] = [{ light, distance: 0 }];
 
   while (queue.length > 0) {
     const currentLight = queue.shift()!;
 
     for (const connectedLight of currentLight.light.connectedLights) {
-      if (connectedLight === light) {
-        continue; // Skip the starting light to avoid counting it in the distances
+      // Skip the starting light to avoid counting it in the distances
+      if (connectedLight === light || distances.has(connectedLight)) {
+        continue;
       }
-      if (!distances.has(connectedLight.name)) {
-        distances.set(connectedLight.name, currentLight.distance + 1);
-        queue.push({ light: connectedLight, distance: currentLight.distance + 1 });
-      } else {
-        const existingDistance = distances.get(connectedLight.name)!;
-        if (currentLight.distance + 1 < existingDistance) {
-          distances.set(connectedLight.name, currentLight.distance + 1);
-          queue.push({ light: connectedLight, distance: currentLight.distance + 1 });
-        }
-      }
+      distances.set(connectedLight, currentLight.distance + 1);
+      queue.push({ light: connectedLight, distance: currentLight.distance + 1 });
     }
   }
 
   return distances;
 };
 
+// The center light is the one with the lowest average distance to all other lights
 export function findCenterLight(lights: Light[]): Light {
-  const distances = new Map<string, Map<string, number>>();
-  const queue: { light: Light; distance: number }[] = lights.map((light) => ({
-    light,
-    distance: 0,
-  }));
-
-  while (queue.length > 0) {
-    const currentLight = queue.shift()!;
-    distances.set(currentLight.light.name, calculateDistancesFromLight(currentLight.light));
-  }
-
-  const averageDistances = new Map<string, number>();
-  for (const [lightName, lightDistances] of distances.entries()) {
-    const averageDistance =
-      Array.from(lightDistances.values()).reduce((sum, distance) => sum + distance, 0) /
-      lightDistances.size;
-    averageDistances.set(lightName, averageDistance);
-  }
-
-  const lightWithMinAverageDistance = Array.from(averageDistances.entries()).reduce(
-    (minLight, [lightName, averageDistance]) => {
-      if (minLight === null || averageDistance < minLight.averageDistance) {
-        return { lightName, averageDistance };
-      }
-      return minLight;
-    },
-    null as { lightName: string; averageDistance: number } | null,
+  const centerLight = minBy(lights, (light) =>
+    mean(Array.from(calculateDistancesFromLight(light).values())),
   );
 
-  if (!lightWithMinAverageDistance) {
+  if (!centerLight) {
     throw new Error('No lights found');
   }
 
-  return lights.find((l) => l.name === lightWithMinAverageDistance.lightName)!;
+  return centerLight;
 }
