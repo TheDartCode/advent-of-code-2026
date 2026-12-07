@@ -1,69 +1,36 @@
 import uniq from 'lodash/uniq';
 import { lines } from '../../utils';
+import { findCenterLight } from './center';
+import { assignCoordinates, constructGrid } from './grid';
+import type { Coordinates, Light, LightConfiguration } from './types';
 
-type LightConfiguration = [string, string[]];
+export { constructGrid } from './grid';
+export { debugCoordinates, debugGrid } from './debug';
 
-type Light = {
-  name: string;
-  connectedLights: Light[];
-  x?: number;
-  y?: number;
-};
-
-function parse(input: string): LightConfiguration[] {
-  return lines(input).map((line) => {
+export function parse(input: string): Light[] {
+  const data = lines(input).map((line) => {
     const [light, connectedLights] = line.split('-');
     return [light, connectedLights.split(',')] as LightConfiguration;
   });
-}
 
-const calculateDistancesFromLight = (light: Light) => {
-  const distances = new Map<string, number>();
-  const queue: { light: Light; distance: number }[] = [{ light, distance: 0 }];
-
-  while (queue.length > 0) {
-    const currentLight = queue.shift()!;
-
-    for (const connectedLight of currentLight.light.connectedLights) {
-      if (connectedLight === light) {
-        continue; // Skip the starting light to avoid counting it in the distances
-      }
-      if (!distances.has(connectedLight.name)) {
-        distances.set(connectedLight.name, currentLight.distance + 1);
-        queue.push({ light: connectedLight, distance: currentLight.distance + 1 });
-      } else {
-        const existingDistance = distances.get(connectedLight.name)!;
-        if (currentLight.distance + 1 < existingDistance) {
-          distances.set(connectedLight.name, currentLight.distance + 1);
-          queue.push({ light: connectedLight, distance: currentLight.distance + 1 });
-        }
-      }
-    }
-  }
-
-  return distances;
-};
-
-export function part1(input: string): string {
-  const data = parse(input);
   const lights: Light[] = [];
 
   for (const [light] of data) {
-    const lightObj: Light = { name: light, connectedLights: [] };
+    const lightObj: Light = { name: light, connectedLights: [], neighbors: {} };
     lights.push(lightObj);
   }
 
   for (const [light, connectedLights] of data) {
     let lightObj = lights.find((l) => l.name === light);
     if (!lightObj) {
-      lightObj = { name: light, connectedLights: [] };
+      lightObj = { name: light, connectedLights: [], neighbors: {} };
       lights.push(lightObj);
     }
 
     for (const connectedLight of connectedLights) {
       let connectedLightObj = lights.find((l) => l.name === connectedLight);
       if (!connectedLightObj) {
-        connectedLightObj = { name: connectedLight, connectedLights: [] };
+        connectedLightObj = { name: connectedLight, connectedLights: [], neighbors: {} };
         lights.push(connectedLightObj);
       }
 
@@ -72,106 +39,39 @@ export function part1(input: string): string {
     }
   }
 
-  const distances = new Map<string, Map<string, number>>();
-  const queue: { light: Light; distance: number }[] = lights.map((light) => ({
-    light,
-    distance: 0,
-  }));
+  return lights;
+}
 
-  while (queue.length > 0) {
-    const currentLight = queue.shift()!;
-    distances.set(currentLight.light.name, calculateDistancesFromLight(currentLight.light));
-  }
+export function part1(input: string): string {
+  const lights = parse(input);
 
-  const averageDistances = new Map<string, number>();
-  for (const [lightName, lightDistances] of distances.entries()) {
-    const averageDistance =
-      Array.from(lightDistances.values()).reduce((sum, distance) => sum + distance, 0) /
-      lightDistances.size;
-    averageDistances.set(lightName, averageDistance);
-  }
+  const centerLight = findCenterLight(lights);
 
-  const lightWithMinAverageDistance = Array.from(averageDistances.entries()).reduce(
-    (minLight, [lightName, averageDistance]) => {
-      if (minLight === null || averageDistance < minLight.averageDistance) {
-        return { lightName, averageDistance };
-      }
-      return minLight;
-    },
-    null as { lightName: string; averageDistance: number } | null,
-  );
-
-  if (!lightWithMinAverageDistance) {
-    throw new Error('No lights found');
-  }
-
-  return lightWithMinAverageDistance.lightName;
+  return centerLight.name;
 }
 
 export function part2(input: string, useRealInput: boolean = true): string {
-  const data = parse(input);
-  const lights: Light[] = [];
+  const lights = parse(input);
 
-  for (const [light] of data) {
-    const lightObj: Light = { name: light, connectedLights: [] };
-    lights.push(lightObj);
-  }
-
-  for (const [light, connectedLights] of data) {
-    let lightObj = lights.find((l) => l.name === light);
-    if (!lightObj) {
-      lightObj = { name: light, connectedLights: [] };
-      lights.push(lightObj);
-    }
-
-    for (const connectedLight of connectedLights) {
-      let connectedLightObj = lights.find((l) => l.name === connectedLight);
-      if (!connectedLightObj) {
-        connectedLightObj = { name: connectedLight, connectedLights: [] };
-        lights.push(connectedLightObj);
-      }
-
-      lightObj.connectedLights = uniq([...lightObj.connectedLights, connectedLightObj]);
-      connectedLightObj.connectedLights = uniq([...connectedLightObj.connectedLights, lightObj]); // Add the reverse connection
-    }
-  }
-
-  const distances = new Map<string, Map<string, number>>();
-  const queue: { light: Light; distance: number }[] = lights.map((light) => ({
-    light,
-    distance: 0,
-  }));
-
-  while (queue.length > 0) {
-    const currentLight = queue.shift()!;
-    distances.set(currentLight.light.name, calculateDistancesFromLight(currentLight.light));
-  }
-
-  const baseCoordinates: Record<string, string> = useRealInput
+  const baseCoordinates: Record<'1' | '2' | '3', Coordinates> = useRealInput
     ? {
-        '1': '47,30',
-        '2': '29,59',
-        '3': '56,35',
+        '1': { x: 47, y: 30 },
+        '2': { x: 29, y: 59 },
+        '3': { x: 56, y: 35 },
       }
     : {
-        '1': '11,20',
-        '2': '10,22',
-        '3': '12,20',
+        '1': { x: 11, y: 20 },
+        '2': { x: 10, y: 22 },
+        '3': { x: 12, y: 20 },
       };
 
-  [1, 2, 3].forEach((lightName) => {
-    const lightDistances = distances.get(lightName.toString())!;
-    console.log(
-      lightName,
-      baseCoordinates[lightName],
-      lightDistances.get('1'),
-      lightDistances.get('2'),
-      lightDistances.get('3'),
-    );
-  });
+  const centerLight = findCenterLight(lights);
+  constructGrid(lights, centerLight);
+
+  assignCoordinates(lights, baseCoordinates);
 
   const lightToTest = useRealInput
     ? lights.find((l) => l.name === '2026')
     : lights.find((l) => l.name === '7');
-  return `${lightToTest!.x},${lightToTest!.y}`;
+  return `${lightToTest!.coordinates!.x},${lightToTest!.coordinates!.y}`;
 }

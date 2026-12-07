@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { tryReadInput } from '../../utils';
-import { part1, part2 } from './index';
+import { constructGrid, debugGrid, parse, part1, part2 } from './index';
 
 const example = `\
 7-8
@@ -13,6 +13,19 @@ const example = `\
 `;
 
 describe('day 06 — example', () => {
+  describe('constructGrid', () => {
+    it('detects the connections between lights in the grid', () => {
+      const lights = parse(example);
+      constructGrid(
+        lights,
+        lights.find((l) => l.name === '6')!,
+      );
+      expect(debugGrid(lights)).toEqual(`\
+2-9-4
+5-6-1
+7-8-3`);
+    });
+  });
   it('part 1', () => {
     expect(part1(example)).toBe('6');
   });
@@ -29,7 +42,7 @@ describe.skipIf(!input)('day 06 — real input', () => {
     expect(part1(input!)).toBe('1625');
   });
 
-  it.skip('part 2', () => {
-    expect(part2(input!)).toBe(undefined);
+  it('part 2', () => {
+    expect(part2(input!)).toBe('27,54');
   });
 });
