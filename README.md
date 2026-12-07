@@ -30,7 +30,7 @@ src/
     day01/
       index.ts         # export part1(input) and part2(input)
       index.test.ts    # example tests + regression tests on your real answers
-      input.txt        # your puzzle input (git-ignored)
+      input.txt        # your puzzle input (encrypted with git-crypt)
   utils/               # parsing, grid and math helpers (import from '../../utils')
 scripts/
   new-day.ts           # scaffolder / input downloader
@@ -47,5 +47,7 @@ scripts/
 | `npm run format`     | Format with Prettier                    |
 | `npm run check`      | Typecheck + format check + tests        |
 
-Puzzle inputs are not committed, as [requested by the AoC author](https://adventofcode.com/2026/about).
-Tests on real input are skipped automatically when `input.txt` is missing.
+Puzzle inputs are not shared publicly, as [requested by the AoC author](https://adventofcode.com/2026/about).
+They are committed encrypted with [git-crypt](https://github.com/AGWA/git-crypt), so they read as binary on GitHub.
+After cloning, run `git-crypt unlock /path/to/aoc.git-crypt-key` to decrypt them.
+Tests on real input are skipped automatically when `input.txt` is missing (or still encrypted).

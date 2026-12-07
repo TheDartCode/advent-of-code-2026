@@ -11,10 +11,16 @@ export function readInput(dir: string, file = 'input.txt'): string {
   return clean(readFileSync(join(dir, file), 'utf8'));
 }
 
-/** Like `readInput`, but returns `undefined` if the file is missing (e.g. in CI). */
+/** git-crypt prefixes encrypted files with this header (present in clones that haven't run `git-crypt unlock`). */
+const GIT_CRYPT_HEADER = Buffer.from('\0GITCRYPT\0');
+
+/** Like `readInput`, but returns `undefined` if the file is missing or still encrypted (e.g. in CI). */
 export function tryReadInput(dir: string, file = 'input.txt'): string | undefined {
   const path = join(dir, file);
-  return existsSync(path) ? clean(readFileSync(path, 'utf8')) : undefined;
+  if (!existsSync(path)) return undefined;
+  const raw = readFileSync(path);
+  if (raw.subarray(0, GIT_CRYPT_HEADER.length).equals(GIT_CRYPT_HEADER)) return undefined;
+  return clean(raw.toString('utf8'));
 }
 
 /** Split into lines. */

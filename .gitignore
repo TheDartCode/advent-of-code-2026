@@ -5,5 +5,5 @@ dist/
 # Secrets
 .env
 
-# Puzzle inputs are personal and AoC asks that they not be shared publicly
-src/days/*/input.txt
+# git-crypt key exports, never commit
+*.git-crypt-key

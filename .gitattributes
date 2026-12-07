@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Puzzle inputs are encrypted with git-crypt: AoC asks that they not be shared publicly
+src/days/*/input.txt filter=git-crypt diff=git-crypt -text
