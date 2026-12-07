@@ -152,7 +152,7 @@ export function assignCoordinates(lights: Light[], anchors: Anchors) {
   // taking into consideration axis inversion and transposition.
   const toAnchorDelta = ({ x, y }: Coordinates): Coordinates =>
     transposeXForY
-      ? { x: -y * xModifier, y: -x * yModifier }
+      ? { x: y * yModifier, y: x * xModifier }
       : { x: x * xModifier, y: y * yModifier };
 
   // Every light's coordinates follow from its offset to light 1 on our grid
