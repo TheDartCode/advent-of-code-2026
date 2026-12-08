@@ -80,7 +80,6 @@ export function part2(input: string): string {
     if (!findResolved(name)) resolvedLocations.push({ name, pos });
   };
 
-  const dropped: Clue[] = [];
   const queue = [...clues];
   // Consecutive clues re-queued without anything changing. Once every clue left in the
   // queue has been re-queued since the last change, nothing more can be resolved.
@@ -146,12 +145,8 @@ export function part2(input: string): string {
       stalled++;
     } else {
       stalled = 0;
-      dropped.push(current);
     }
   }
-
-  console.log(resolvedLocations);
-  console.log({ dropped });
 
   const vec = resolvedLocations.find((l) => l.name === 'X')!.pos;
 
