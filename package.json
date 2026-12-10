@@ -10,6 +10,7 @@
   "scripts": {
     "new": "tsx scripts/new-day.ts",
     "day": "tsx scripts/run-day.ts",
+    "inputs": "tsx scripts/fetch-inputs.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",

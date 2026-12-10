@@ -6,7 +6,7 @@
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { ROOT, YEAR, dayDir, loadEnv, pad, parseDay } from './shared';
+import { ROOT, YEAR, dayDir, downloadInput, loadEnv, pad, parseDay } from './shared';
 
 loadEnv();
 const day = parseDay(process.argv[2]);
@@ -82,17 +82,11 @@ if (existsSync(inputPath)) {
 } else if (!process.env.AOC_SESSION) {
   console.log('note    AOC_SESSION not set in .env — save your input to input.txt manually');
 } else {
-  const res = await fetch(`https://adventofcode.com/${YEAR}/day/${day}/input`, {
-    headers: {
-      Cookie: `session=${process.env.AOC_SESSION}`,
-      'User-Agent': process.env.AOC_USER_AGENT || 'advent-of-code-2026 TypeScript input fetcher',
-    },
-  });
-  if (res.ok) {
-    writeFileSync(inputPath, await res.text());
+  try {
+    writeFileSync(inputPath, await downloadInput(day));
     console.log(`fetch   ${relative(ROOT, inputPath)}`);
-  } else {
-    console.error(`error   could not download input: ${res.status} ${(await res.text()).trim()}`);
+  } catch (err) {
+    console.error(`error   could not download input: ${(err as Error).message}`);
   }
 }
 

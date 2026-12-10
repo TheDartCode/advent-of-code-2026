@@ -18,6 +18,7 @@ npm run new -- 3          # scaffold src/days/day03 (+ download input.txt if AOC
 npm run test:watch -- day03   # TDD against the puzzle example
 npm run day -- 3          # run both parts on your real input, with timings
 npm run day -- 3 2        # run only part 2
+npm run inputs            # download input.txt for every existing day that lacks one
 ```
 
 Without a day argument, `new` and `day` use today's date (December only).
@@ -35,6 +36,7 @@ src/
 scripts/
   new-day.ts           # scaffolder / input downloader
   run-day.ts           # runner
+  fetch-inputs.ts      # downloads all missing inputs
 ```
 
 ## Scripts

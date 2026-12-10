@@ -31,3 +31,17 @@ export function fail(message: string): never {
   console.error(message);
   process.exit(1);
 }
+
+/** Download a day's puzzle input. Returns the text, or throws with the server's response. */
+export async function downloadInput(day: number): Promise<string> {
+  const session = process.env.AOC_SESSION;
+  if (!session) throw new Error('AOC_SESSION not set in .env');
+  const res = await fetch(`https://adventofcode.com/${YEAR}/day/${day}/input`, {
+    headers: {
+      Cookie: `session=${session}`,
+      'User-Agent': process.env.AOC_USER_AGENT || 'advent-of-code-2026 TypeScript input fetcher',
+    },
+  });
+  if (!res.ok) throw new Error(`${res.status} ${(await res.text()).trim()}`);
+  return res.text();
+}
