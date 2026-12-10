@@ -35,7 +35,7 @@ describe('day 10 — example', () => {
     expect(part1(example)).toBe(48384);
   });
 
-  it.skip('part 2', () => {
+  it('part 2', () => {
     expect(part2(example)).toBe(21 * 16 * 34);
   });
 });
@@ -47,7 +47,7 @@ describe.skipIf(!input)('day 10 — real input', () => {
     expect(part1(input!)).toBe(39055785984);
   });
 
-  it.skip('part 2', () => {
-    expect(part2(input!)).toBe(undefined);
+  it('part 2', () => {
+    expect(part2(input!)).toBe(821887500);
   });
 });
